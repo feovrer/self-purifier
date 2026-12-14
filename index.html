@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자기 정화 연구소 탈출</title>
+<script>
+/* ===== 설정 ===== */
+const TEACHER_PASSWORD = '1004';
+const TARGET_MIN = 25; // 목표 탈출 시간(분)
+/* ================ */
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#06222B;--bg2:#0B3340;--card:#0F3F4F;--ink:#EAFBFF;--mute:#A6CBD4;--line:#1E5D70;--acc:#3BE3C3;--warn:#FFB547;--bad:#FF6B6B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#145566 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button,.btn{min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--acc);color:#052A2A;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 4px 0 #1B9C86}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #1B9C86}
+button:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent!important;color:var(--ink)!important;border:2px solid var(--line)!important;box-shadow:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:#082B36;color:var(--ink)}
+label{font-weight:700;display:block;margin-bottom:6px}
+.wrap{max-width:760px;margin:0 auto;padding-left:16px;padding-right:16px}
+.note{font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .4s}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(6,34,43,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;padding-bottom:10px}
+.brand{font-family:'Black Han Sans';font-size:19px;color:#fff;text-decoration:none}
+.hud{display:flex;gap:6px;align-items:center;font-weight:900;font-size:14px}
+.hud span{background:#0B3340;border:1px solid var(--line);padding:5px 10px;border-radius:99px}
+#keys b{color:var(--acc);letter-spacing:.2em}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#">자기 정화 연구소</a>
+  <div class="hud"><span id="clock">00:00</span><span id="keys">열쇠 <b>----</b></span></div>
+</div></header>
+<main id="view" class="wrap"></main>
+
+<style>
+.hero{padding-top:26px}
+.hero h1{font-size:clamp(34px,8vw,50px)}
+.story{background:#082B36;border-left:5px solid var(--acc);border-radius:12px;padding:14px 16px;margin:14px 0}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 40px}
+.door{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-decoration:none;min-height:150px}
+.door .no{font-size:13px;font-weight:900;color:var(--mute);letter-spacing:.1em}
+.door h3{font-size:22px}
+.door .st{margin-top:auto;font-weight:900;font-size:14px}
+.door.open{border-color:var(--acc)}
+.door.lock{opacity:.55}
+.door.exit{grid-column:1/-1;background:linear-gradient(135deg,#0F3F4F,#145566);min-height:110px}
+@media(max-width:420px){.doors{grid-template-columns:minmax(0,1fr)}}
+.rhead{padding-top:22px}
+.rhead .k{font-size:13px;font-weight:900;color:var(--acc);letter-spacing:.12em}
+.rhead h1{font-size:clamp(30px,7vw,44px);margin:4px 0 8px}
+.hint{display:grid;gap:8px;margin:10px 0}
+.hint p{background:#082B36;border:1px dashed var(--warn);border-radius:12px;padding:10px 12px;margin:0;color:#FFE2B0}
+.keyget{text-align:center;padding:20px;border-radius:18px;background:#0B3340;border:2px solid var(--acc);animation:pop .5s}
+.keyget .d{font-family:'Black Han Sans';font-size:64px;color:var(--acc);line-height:1}
+.fb{font-weight:700;min-height:1.6em}
+.fb.ok{color:var(--acc)}.fb.no{color:var(--bad)}
+</style>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:520px){.lab{grid-template-columns:minmax(0,1fr)}}
+.bottle svg{width:100%;max-width:180px;height:auto;display:block;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#0B3340;color:var(--ink);box-shadow:none;border:2px solid var(--line);font-weight:700}
+.chips button .sw{width:18px;height:18px;border-radius:5px;border:1px solid #fff5;display:inline-block}
+.chips button[disabled]{opacity:.3}
+.order{display:grid;gap:6px;margin:10px 0}
+.order div{display:flex;gap:10px;align-items:center;background:#082B36;border-radius:10px;padding:8px 12px;font-weight:700}
+.order i{width:22px;height:22px;border-radius:6px;display:inline-block;border:1px solid #fff5}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.meas{display:grid;gap:14px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.q{margin:14px 0}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{justify-content:flex-start;text-align:left;background:#0B3340;color:var(--ink);box-shadow:none;border:2px solid var(--line);font-weight:500;padding:10px 14px;line-height:1.4}
+.q .opts button.right{border-color:var(--acc);background:#0E4A45}
+.q .opts button.wrong{border-color:var(--bad)}
+.match{display:grid;gap:10px}
+.match .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:#082B36;border-radius:12px;padding:10px}
+.match .pair.ok{outline:2px solid var(--acc)}
+.lockbox{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.lockbox input{width:64px;height:76px;text-align:center;font-family:'Black Han Sans';font-size:40px;padding:0}
+.cert canvas{width:100%;border-radius:16px;border:2px solid var(--line);display:block}
+#toast{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,15,20,.75);z-index:20;padding:16px}
+#toast.on{display:grid}
+#toast .box{max-width:420px;width:100%;background:var(--card);border:3px solid var(--acc);border-radius:22px;padding:22px;text-align:center;animation:pop .45s}
+</style>
+<style>
+.rq svg{width:100%;max-width:280px;height:auto;background:#fff;padding:10px;border-radius:12px;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:#082B36;border:2px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:'Black Han Sans';font-size:34px;color:var(--acc);line-height:1.1}
+.rbar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.rbar .bar{height:14px;border-radius:99px;background:#082B36;border:1px solid var(--line);overflow:hidden}
+.rbar .bar i{display:block;height:100%;background:var(--acc)}
+.scan video{width:100%;max-height:340px;object-fit:cover;border-radius:14px;background:#000;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:700;white-space:nowrap}
+td.ok{color:var(--acc);font-weight:900}
+.wide{max-width:1100px}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+</style>
+<div id="toast" role="dialog" aria-live="assertive"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS=['1','2','1','5'];
+const ROOMS=[
+ {id:'r1',no:'ROOM 1',name:'여과실',sub:'간이 정수기를 조립하라'},
+ {id:'r2',no:'ROOM 2',name:'수질 분석실',sub:'실험 결과를 기록하라'},
+ {id:'r3',no:'ROOM 3',name:'흡착 연구실',sub:'클레이 팩의 비밀을 풀어라'},
+ {id:'r4',no:'ROOM 4',name:'자연 정화 통제실',sub:'지구의 정수 시스템을 복구하라'}];
+const LAYERS=[{id:'gravel',n:'자갈',c:'#8E9AA0'},{id:'coarse',n:'굵은 모래',c:'#C9A46A'},{id:'fine',n:'가는 모래',c:'#EBD5A2'},{id:'carbon',n:'활성탄(숯)',c:'#2A2A2A'},{id:'cotton',n:'솜',c:'#FFFFFF'}];
+const RIGHT=['gravel','coarse','fine','carbon','cotton'];
+const blank=()=>({team:null,start:0,end:0,pen:0,hints:{},solved:{},r1:[],r2:{tb:'',ta:'',pb:'',pa:'',xi:'',xb:'',xa:'',obs:'',best:''},r3:{},r4:{},vow:''});
+let S=blank();
+try{const v=JSON.parse(localStorage.getItem('wr-state')||'null');if(v)S=Object.assign(blank(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem('wr-state',JSON.stringify(S))}catch(e){}};
+const solvedN=()=>ROOMS.filter(r=>S.solved[r.id]).length;
+const elapsed=()=>S.start?Math.max(0,((S.end||Date.now())-S.start)/1000+S.pen):0;
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function hud(){$('#clock').textContent=mmss(elapsed());$('#keys').innerHTML='열쇠 <b>'+ROOMS.map((r,i)=>S.solved[r.id]?KEYS[i]:'-').join('')+'</b>'}
+setInterval(hud,1000);
+const hintsN=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
+const payload=()=>{const d=S.r2;return {v:1,n:S.team?S.team.name:'',c:S.team?S.team.crew:'',r:ROOMS.map(r=>S.solved[r.id]?1:0).join(''),t:Math.round(elapsed()),h:hintsN(),e:S.end?1:0,tb:d.tb,ta:d.ta,pb:d.pb,pa:d.pa,xi:d.xi,xb:d.xb,xa:d.xa,o:d.obs,w:S.vow,at:Date.now()}};
+const enc=o=>'WR1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=x=>{x=String(x||'').trim();if(!x.startsWith('WR1:'))return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(x.slice(4)))));return o&&o.v===1&&o.n?o:null}catch(e){return null}};
+function report(){
+  const code=enc(payload());let svg='';
+  try{const q=qrcode(0,'L');q.addData(code);q.make();svg=q.createSvgTag(4,2)}catch(e){svg='<p class="note">QR을 만들 수 없어요(인터넷 연결 확인). 아래 코드를 복사해 보내 주세요.</p>'}
+  toast('<div class="rq"><div class="note">현황 보고</div><h2 style="font-size:28px">선생님께 이 QR을 보여 주세요</h2>'+svg+'<p class="note">진행 '+solvedN()+'/4'+(S.end?' · 탈출 완료':'')+' · '+mmss(elapsed())+'</p><div class="row" style="justify-content:center"><button type="button" class="ghost" id="cp">코드 복사</button><button type="button" data-close>닫기</button></div><p class="fb ok" id="cpm"></p></div>');
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#cpm').textContent='복사했어요. 메신저로 선생님께 보내도 돼요.'}catch(e){$('#cpm').textContent='복사가 안 되면 QR을 보여 주세요.'}};
+}
+function toast(html){const t=$('#toast');t.innerHTML='<div class="box">'+html+'</div>';t.classList.add('on');const b=t.querySelector('[data-close]');if(b){b.onclick=()=>t.classList.remove('on');b.focus()}}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function solve(id){if(S.solved[id])return;S.solved[id]=1;save();hud();const i=ROOMS.findIndex(r=>r.id===id);
+  toast('<div class="note">'+ROOMS[i].no+' 클리어</div><h2 style="font-size:32px;margin:6px 0">열쇠 획득!</h2><div class="keyget"><div class="note">열쇠 숫자</div><div class="d">'+KEYS[i]+'</div></div><p>'+(solvedN()===4?'모든 열쇠를 모았어요! 탈출구로 가세요.':'남은 방: '+(4-solvedN())+'개')+'</p><a class="btn" href="'+(solvedN()===4?'#exit':'#')+'" data-close>'+(solvedN()===4?'탈출구로':'복도로 돌아가기')+'</a>')}
+
+/* 힌트: 하나 열 때마다 +60초 */
+function hintBox(id,list){
+  const used=S.hints[id]||0;
+  return '<div class="hint" id="hb">'+list.slice(0,used).map(h=>'<p>힌트 · '+h+'</p>').join('')+(used<list.length?'<button type="button" class="ghost" id="hbtn">힌트 보기 (+1분)</button>':'')+'</div>';
+}
+function bindHint(id,list,rerender){const b=$('#hbtn');if(b)b.onclick=()=>{S.hints[id]=(S.hints[id]||0)+1;S.pen+=60;save();hud();rerender()}}
+
+function route(){
+  $('#toast').classList.remove('on');
+  const h=location.hash.replace('#','');
+  if(h==='teacher')return teacher();
+  if(!S.team)return start();
+  if(S.end)return done();
+  if(h==='r1')r1();else if(h==='r2')r2();else if(h==='r3')r3();else if(h==='r4')r4();else if(h==='exit')exitRoom();else hall();
+  hud();window.scrollTo(0,0);
+}
+
+function start(){
+  $('#view').innerHTML='<section class="hero"><div class="note">방탈출 · 자기 정화 체험</div><h1>자기 정화 연구소를 탈출하라</h1>'+
+  '<div class="story">긴급 상황! 나는 이 연구소의 수질 연구원. 정수 시스템이 고장 나 모든 문이 잠겼어요. 실험실에서 <b>흙탕물을 직접 걸러 보고</b>, 그 결과와 원리를 이 장치에 입력해 <b>4개의 열쇠 숫자</b>를 모으면 탈출할 수 있어요.</div>'+
+  '<form class="panel" id="sf"><div><label for="tn">내 이름</label><input id="tn" required maxlength="20" placeholder="예: 김하늘" autocomplete="off"></div><div style="margin-top:10px"><label for="tc">학년 · 반 · 번호</label><input id="tc" maxlength="30" placeholder="예: 2학년 3반 15번" autocomplete="off"></div><button type="submit" style="margin-top:14px;width:100%">타이머 시작! 연구소 입장</button></form>'+
+  '<p class="note">목표 시간 '+TARGET_MIN+'분 · 힌트를 볼 때마다 1분이 더해져요.</p></section>';
+  $('#sf').onsubmit=e=>{e.preventDefault();S.team={name:$('#tn').value.trim(),crew:$('#tc').value.trim()};S.start=Date.now();save();route()};
+}
+
+function hall(){
+  setTimeout(()=>{const b=$('#rpt');if(b)b.onclick=report},0);
+  const n=solvedN();
+  $('#view').innerHTML='<section class="hero"><div class="note">'+esc(S.team.name)+' · '+esc(S.team.crew)+'</div><h1>연구소 복도</h1>'+
+  '<button type="button" class="ghost" id="rpt" style="margin-top:10px">선생님께 현황 보내기 (QR)</button><div class="story">방 4곳을 모두 풀면 탈출구가 열려요. 방 순서는 자유지만, <b>실험을 먼저 하고 들어가면</b> 훨씬 쉬워요!</div>'+
+  '<div class="doors">'+ROOMS.map((r,i)=>'<a class="door'+(S.solved[r.id]?' open':'')+'" href="#'+r.id+'"><span class="no">'+r.no+'</span><h3>'+r.name+'</h3><span class="note">'+r.sub+'</span><span class="st" style="color:'+(S.solved[r.id]?'var(--acc)':'var(--mute)')+'">'+(S.solved[r.id]?'해제 · 열쇠 '+KEYS[i]:'잠김')+'</span></a>').join('')+
+  '<a class="door exit'+(n===4?' open':' lock')+'" href="#exit"><span class="no">EXIT</span><h3>탈출구</h3><span class="st">'+(n===4?'열쇠 4개 완성! 코드를 입력하세요':'열쇠 '+n+'/4')+'</span></a></div><p class="note" style="text-align:center;margin-bottom:30px"><a href="#teacher" style="color:var(--mute)">교사용</a></p></section>';
+}
+
+/* ROOM 1: 간이 정수기 층 쌓기 */
+function bottleSVG(layers){
+  let rects='';
+  // 아래(입구)부터 쌓기: 정답 순서의 반대로 그린다
+  const stack=[...layers].reverse();let yy=212;
+  stack.forEach((id,i)=>{const L=LAYERS.find(l=>l.id===id);const hh=30;yy-=hh;rects+='<rect x="30" y="'+yy+'" width="100" height="'+hh+'" fill="'+L.c+'" stroke="#0006"/>'+(id==='gravel'?'<g fill="#5E6A70">'+[40,58,76,94,112].map(x=>'<circle cx="'+x+'" cy="'+(yy+15)+'" r="6"/>').join('')+'</g>':'')});
+  const solvedNow=S.solved.r1;
+  return '<svg viewBox="0 0 160 260" role="img" aria-label="거꾸로 세운 페트병 간이 정수기"><path d="M30 20 H130 V212 Q130 232 100 238 V252 H60 V238 Q30 232 30 212 Z" fill="#ffffff10" stroke="#BFEFFF" stroke-width="3"/>'+rects+
+  '<path d="M42 6 Q80 -2 118 6 L110 20 H50 Z" fill="'+(solvedNow?'#8FD3E8':'#8B6B3E')+'" opacity=".9"/>'+
+  '<rect x="66" y="252" width="28" height="'+(solvedNow?6:0)+'" fill="#8FD3E8"/><text x="80" y="16" text-anchor="middle" font-size="9" fill="#fff" font-family="Noto Sans KR">'+(solvedNow?'맑아진 물':'흙탕물')+'</text></svg>';
+}
+function r1(){
+  const H=['물은 위에서 아래로 흘러요. 큰 알갱이가 먼저 큰 찌꺼기를 막아야 아래층이 막히지 않아요.','알갱이가 클수록 위에! 맨 아래(병 입구 쪽)에는 가루가 빠져나가지 않게 막아 주는 재료가 있어요.','색과 냄새를 없애는 흡착 담당은 숯이에요. 솜 바로 위에 두어요.'];
+  const done=S.solved.r1;const picked=S.r1;
+  $('#view').innerHTML='<section class="rhead"><div class="k">ROOM 1 · 여과실</div><h1>간이 정수기를 조립하라</h1><p>실험에서 만든 페트병 정수기처럼, <b>위에서부터 아래로</b> 재료를 순서대로 눌러 쌓아 주세요. 흙탕물은 맨 위에서 부어요.</p></section>'+
+  '<div class="panel lab"><div class="bottle">'+bottleSVG(picked)+'</div><div><div class="note">위(물 붓는 곳) ↓</div><div class="order" id="ord">'+(picked.length?picked.map((id,i)=>{const L=LAYERS.find(l=>l.id===id);return '<div><i style="background:'+L.c+'"></i>'+(i+1)+'층 · '+L.n+'</div>'}).join(''):'<span class="note">아직 쌓은 층이 없어요.</span>')+'</div><div class="note">↓ 아래(병 입구, 거른 물이 나오는 곳)</div>'+
+  (done?'':'<div class="chips" style="margin-top:12px">'+LAYERS.map(l=>'<button type="button" data-l="'+l.id+'"'+(picked.includes(l.id)?' disabled':'')+'><span class="sw" style="background:'+l.c+'"></span>'+l.n+'</button>').join('')+'</div><div class="row" style="margin-top:12px"><button type="button" class="ghost" id="undo">한 칸 빼기</button><button type="button" id="chk"'+(picked.length<5?' disabled':'')+'>물 붓기 (확인)</button></div>')+
+  '<p class="fb" id="fb" role="status"></p></div></div>'+
+  (done?'<div class="panel"><b>정답!</b> 자갈 → 굵은 모래 → 가는 모래 → 활성탄 → 솜. 큰 알갱이부터 작은 알갱이 순서로 걸러야 정수기가 막히지 않고, 숯이 색과 냄새를 붙잡아요.</div><a class="btn" href="#">복도로</a>':hintBox('r1',H))+'<div style="height:40px"></div>';
+  if(done)return;
+  bindHint('r1',H,r1);
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.r1.push(b.dataset.l);save();r1()});
+  $('#undo').onclick=()=>{S.r1.pop();save();r1()};
+  $('#chk').onclick=()=>{
+    const ok=S.r1.every((id,i)=>id===RIGHT[i]);
+    if(ok){solve('r1');r1()}
+    else{const k=S.r1.findIndex((id,i)=>id!==RIGHT[i]);$('#fb').className='fb no';$('#fb').textContent=(k+1)+'층부터 순서가 맞지 않아요. 물이 흐르는 방향을 생각해 보세요!';shake($('.lab'));S.pen+=10;save()}
+  };
+}
+
+/* ROOM 2: 실제 측정값 입력 + 안전 퀴즈 */
+function r2(){
+  const H=['수질 검사 시험지는 물에 담갔다 뺀 뒤, 정해진 시간 안에 통의 색상표와 비교해 읽어요.','pH 7은 중성, 7보다 작으면 산성, 크면 염기성이에요.','간이 정수기는 흙 같은 알갱이는 걸러도, 세균이나 물에 녹아 있는 물질까지 다 걸러 주지는 못해요.'];
+  const d=S.r2,done=S.solved.r2;
+  $('#view').innerHTML='<section class="rhead"><div class="k">ROOM 2 · 수질 분석실</div><h1>실험 결과를 기록하라</h1><p>실험실에서 <b>정화 전 흙탕물</b>과 <b>정화 후 물</b>을 수질 검사 시험지로 검사한 결과를 입력해요. 모둠이 함께 측정했다면 같은 값을 <b>각자</b> 입력해요. 정확한 값이 잠금 해제의 단서예요!</p></section>'+
+  '<form class="panel meas" id="mf">'+
+  '<div><label>1. 물의 맑기(탁도) · 눈으로 관찰</label><div class="grid2"><div><label for="tb" class="note">정화 전</label><input type="range" id="tb" min="1" max="5" step="1" value="'+(d.tb||1)+'"><div class="scale"><span>매우 탁함</span><span>매우 맑음</span></div><b id="tbv"></b></div><div><label for="ta" class="note">정화 후</label><input type="range" id="ta" min="1" max="5" step="1" value="'+(d.ta||1)+'"><div class="scale"><span>매우 탁함</span><span>매우 맑음</span></div><b id="tav"></b></div></div></div>'+
+  '<div><label>2. pH (시험지 색상표로 읽은 값)</label><div class="grid2"><div><label for="pb" class="note">정화 전</label><input id="pb" type="number" inputmode="decimal" min="0" max="14" step="0.5" value="'+esc(d.pb)+'" placeholder="예: 6.5"></div><div><label for="pa" class="note">정화 후</label><input id="pa" type="number" inputmode="decimal" min="0" max="14" step="0.5" value="'+esc(d.pa)+'" placeholder="예: 7"></div></div></div>'+
+  '<div><label for="xi">3. 시험지의 다른 항목 (선택)</label><select id="xi"><option value="">항목 고르기</option>'+['총경도','잔류염소','질산염','아질산염','철','알칼리도','기타'].map(o=>'<option'+(d.xi===o?' selected':'')+'>'+o+'</option>').join('')+'</select><div class="grid2" style="margin-top:8px"><input id="xb" placeholder="정화 전 값" value="'+esc(d.xb)+'"><input id="xa" placeholder="정화 후 값" value="'+esc(d.xa)+'"></div></div>'+
+  '<div><label for="obs">4. 색깔·냄새 관찰</label><textarea id="obs" rows="2" maxlength="200" placeholder="예: 갈색에서 연한 노란색으로, 흙냄새가 줄었다">'+esc(d.obs)+'</textarea></div>'+
+  '<button type="submit">결과 저장</button><p class="fb" id="fb" role="status"></p></form>'+
+  '<div class="panel q" id="q1"><b>잠금 질문</b> 정화 후 물이 맑아졌어요. 이 물을 바로 마셔도 될까요?<div class="opts">'+
+  [['a','네, 맑아졌으니 마셔도 돼요'],['b','아니요, 세균이나 물에 녹은 물질은 걸러지지 않았을 수 있어요'],['c','네, 숯이 세균을 모두 없애요'],['d','pH가 7이면 마셔도 돼요']].map(([k,t])=>'<button type="button" data-a="'+k+'"'+(done&&k==='b'?' class="right"':'')+'>'+t+'</button>').join('')+'</div><p class="fb" id="qf" role="status"></p></div>'+
+  (done?'<a class="btn" href="#">복도로</a>':hintBox('r2',H))+'<div style="height:40px"></div>';
+  const lab=['','매우 탁함','탁함','보통','맑음','매우 맑음'];
+  const sv=()=>{$('#tbv').textContent=lab[$('#tb').value];$('#tav').textContent=lab[$('#ta').value]};sv();
+  $('#tb').oninput=sv;$('#ta').oninput=sv;
+  bindHint('r2',H,r2);
+  $('#mf').onsubmit=e=>{e.preventDefault();
+    const pb=$('#pb').value,pa=$('#pa').value;
+    if(pb===''||pa===''){$('#fb').className='fb no';$('#fb').textContent='pH 정화 전·후 값을 모두 입력해 주세요.';shake($('#mf'));return}
+    if(+pb<0||+pb>14||+pa<0||+pa>14){$('#fb').className='fb no';$('#fb').textContent='pH는 0~14 사이 값이에요.';return}
+    Object.assign(S.r2,{tb:$('#tb').value,ta:$('#ta').value,pb,pa,xi:$('#xi').value,xb:$('#xb').value.trim(),xa:$('#xa').value.trim(),obs:$('#obs').value.trim()});save();
+    const t=(+S.r2.ta)-(+S.r2.tb);
+    $('#fb').className='fb ok';$('#fb').textContent='저장했어요! '+(t>0?'맑기가 '+t+'단계 좋아졌어요.':t===0?'맑기 변화가 없네요. 정수기 층을 다시 확인해 볼까요?':'맑기가 오히려 나빠졌어요. 모래가 씻겨 나왔을 수 있어요.')+' 이제 아래 잠금 질문을 풀어요.';
+  };
+  document.querySelectorAll('#q1 [data-a]').forEach(b=>b.onclick=()=>{
+    if(done)return;
+    if(!S.r2.pb){$('#qf').className='fb no';$('#qf').textContent='먼저 실험 결과(pH 포함)를 저장해야 잠금이 풀려요.';shake($('#mf'));return}
+    if(b.dataset.a==='b'){b.classList.add('right');$('#qf').className='fb ok';$('#qf').textContent='정답! 간이 정수기는 알갱이를 거르는 장치예요. 마시는 물은 소독과 정밀한 처리가 더 필요해요.';setTimeout(()=>{solve('r2')},700)}
+    else{b.classList.add('wrong');$('#qf').className='fb no';$('#qf').textContent='다시 생각해 보세요. 눈에 안 보이는 것도 있어요!';S.pen+=10;save();shake(b)}
+  });
+}
+
+/* ROOM 3: 흡착 퀴즈 (클레이 팩 연계) */
+const Q3=[
+ {q:'클레이 팩을 바르고 마른 뒤 떼어 냈더니 피지와 노폐물이 묻어 나왔어요. 점토가 노폐물을 붙잡는 원리는?',o:['흡착: 물질이 표면에 달라붙어요','흡수: 스펀지처럼 안으로 빨아들여요','증발: 노폐물이 날아가요','용해: 노폐물이 녹아 없어져요'],a:0,ex:'점토와 숯은 표면에 다른 물질을 달라붙게 해요. 이것을 흡착이라고 해요.'},
+ {q:'흡착을 잘하는 물질(활성탄, 점토)의 공통점은?',o:['무겁고 단단해요','눈에 안 보이는 작은 구멍과 틈이 아주 많아 표면적이 넓어요','물에 잘 녹아요','색이 진해요'],a:1,ex:'작은 구멍이 많을수록 달라붙을 자리가 많아요. 활성탄 1g의 표면적은 운동장만큼 넓을 수 있어요.'},
+ {q:'간이 정수기에서 흡착으로 색과 냄새를 붙잡는 층은?',o:['자갈','굵은 모래','활성탄(숯)','솜'],a:2,ex:'숯(활성탄)이 흡착 담당이에요. 모래와 자갈은 알갱이를 걸러요(여과).'},
+ {q:'흡수와 흡착 중, 마른 스펀지가 물을 머금는 것은?',o:['흡착','흡수'],a:1,ex:'스펀지는 물을 안쪽으로 빨아들이니 흡수예요. 흡착은 표면에 달라붙는 것!'}];
+function r3(){
+  const H=['흡착(吸着)의 "착"은 "붙을 착"이에요.','점토 가루를 현미경으로 보면 아주 얇은 판이 겹겹이 쌓여 틈이 많아요.'];
+  const done=S.solved.r3;
+  $('#view').innerHTML='<section class="rhead"><div class="k">ROOM 3 · 흡착 연구실</div><h1>클레이 팩의 비밀을 풀어라</h1><p>클레이 팩 체험을 떠올려 보세요. 정수기 필터의 원리와 같은 비밀이 숨어 있어요. 4문제를 모두 맞히면 열쇠가 나와요.</p></section>'+
+  Q3.map((x,i)=>{const st=S.r3[i];return '<div class="panel q" data-q="'+i+'"><b>Q'+(i+1)+'.</b> '+x.q+'<div class="opts">'+x.o.map((t,j)=>'<button type="button" data-o="'+j+'"'+(st===true&&j===x.a?' class="right"':'')+'>'+t+'</button>').join('')+'</div><p class="fb'+(st===true?' ok':'')+'" role="status">'+(st===true?'정답! '+x.ex:'')+'</p></div>'}).join('')+
+  (done?'<a class="btn" href="#">복도로</a>':hintBox('r3',H))+'<div style="height:40px"></div>';
+  bindHint('r3',H,r3);
+  document.querySelectorAll('[data-q]').forEach(p=>{const i=+p.dataset.q;p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    if(S.r3[i]===true)return;const fb=p.querySelector('.fb');
+    if(+b.dataset.o===Q3[i].a){S.r3[i]=true;save();b.classList.add('right');fb.className='fb ok';fb.textContent='정답! '+Q3[i].ex;if(Q3.every((_,k)=>S.r3[k]===true))setTimeout(()=>solve('r3'),700)}
+    else{b.classList.add('wrong');fb.className='fb no';fb.textContent='아쉬워요. 다시 골라 보세요!';S.pen+=10;save();shake(b)}
+  })});
+}
+
+/* ROOM 4: 자정 작용 연결 */
+const P4=[{l:'땅속 모래·자갈층을 지나는 빗물',a:'여과'},{l:'흙 속 점토가 오염 물질을 붙잡음',a:'흡착'},{l:'물속·흙 속 미생물이 오염 물질을 먹음',a:'분해'},{l:'강물이 흘러 많은 물과 섞임',a:'희석'}];
+const OPT4=['여과','흡착','분해','희석'];
+function r4(){
+  const H=['오늘 실험의 모래층이 하는 일 = ?, 숯과 클레이 팩이 하는 일 = ?','미생물은 오염 물질을 영양분으로 먹어 더 작은 물질로 바꿔요. 진한 주스에 물을 많이 부으면 연해지는 것 = 희석.'];
+  const done=S.solved.r4;
+  $('#view').innerHTML='<section class="rhead"><div class="k">ROOM 4 · 자연 정화 통제실</div><h1>지구의 정수 시스템을 복구하라</h1><p>자연(강·땅)도 스스로 물을 깨끗하게 해요. 이것을 <b>자정 작용</b>이라고 해요. 각 장면이 어떤 정화 방법인지 연결해 시스템을 복구하세요.</p></section>'+
+  '<div class="panel match" id="mt">'+P4.map((p,i)=>'<div class="pair'+(done?' ok':'')+'"><span>'+p.l+'</span><select data-i="'+i+'" aria-label="'+p.l+' 정화 방법"'+(done?' disabled':'')+'><option value="">선택</option>'+OPT4.map(o=>'<option'+(S.r4[i]===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+
+  (done?'':'<button type="button" id="chk">시스템 복구 (확인)</button>')+'<p class="fb" id="fb" role="status">'+(done?'복구 완료! 우리가 만든 정수기도 자연의 여과·흡착을 따라 한 거예요.':'')+'</p></div>'+
+  (done?'<a class="btn" href="#">복도로</a>':hintBox('r4',H))+'<div style="height:40px"></div>';
+  if(done)return;
+  bindHint('r4',H,r4);
+  document.querySelectorAll('#mt select').forEach(s=>s.onchange=()=>{S.r4[s.dataset.i]=s.value;save()});
+  $('#chk').onclick=()=>{
+    const wrong=P4.filter((p,i)=>S.r4[i]!==p.a).length;
+    document.querySelectorAll('#mt .pair').forEach((el,i)=>el.classList.toggle('ok',S.r4[i]===P4[i].a));
+    if(!wrong){$('#fb').className='fb ok';$('#fb').textContent='복구 완료! 우리가 만든 정수기도 자연의 여과·흡착을 따라 한 거예요.';setTimeout(()=>solve('r4'),700)}
+    else{$('#fb').className='fb no';$('#fb').textContent=wrong+'개가 아직 맞지 않아요. 초록 테두리가 정답이에요.';S.pen+=10;save();shake($('#mt'))}
+  };
+}
+
+/* EXIT */
+function exitRoom(){
+  if(solvedN()<4){$('#view').innerHTML='<section class="rhead"><div class="k">EXIT</div><h1>탈출구가 잠겨 있어요</h1><p>열쇠 4개를 모두 모아야 해요. 지금 '+solvedN()+'/4</p><a class="btn" href="#">복도로</a></section>';return}
+  $('#view').innerHTML='<section class="rhead"><div class="k">EXIT · 최종 잠금</div><h1>4자리 코드를 입력하라</h1><p>ROOM 1부터 4까지 순서대로 얻은 열쇠 숫자를 입력하세요.</p></section>'+
+  '<form class="panel" id="ef"><div class="lockbox">'+[0,1,2,3].map(i=>'<input inputmode="numeric" maxlength="1" aria-label="'+(i+1)+'번째 숫자" data-d="'+i+'">').join('')+'</div>'+
+  '<label for="vow">마지막 미션: 오늘 실험으로 알게 된 점 한 줄</label><input id="vow" maxlength="80" placeholder="예: 숯은 표면에 물질을 붙잡는 흡착을 한다">'+
+  '<button type="submit" style="width:100%;margin-top:14px">탈출!</button><p class="fb" id="fb" role="status"></p></form>';
+  const ds=[...document.querySelectorAll('[data-d]')];
+  ds.forEach((d,i)=>{d.oninput=()=>{d.value=d.value.replace(/\D/g,'').slice(-1);if(d.value&&ds[i+1])ds[i+1].focus()}});
+  $('#ef').onsubmit=e=>{e.preventDefault();
+    const code=ds.map(d=>d.value).join('');
+    if(code!==KEYS.join('')){$('#fb').className='fb no';$('#fb').textContent='코드가 맞지 않아요! 화면 위 열쇠를 확인하세요.';shake($('.lockbox'));S.pen+=10;save();return}
+    if(!$('#vow').value.trim()){$('#fb').className='fb no';$('#fb').textContent='알게 된 점을 한 줄 적어야 문이 열려요.';$('#vow').focus();return}
+    S.vow=$('#vow').value.trim();S.end=Date.now();save();route();
+    toast('<h2 style="font-size:40px;color:var(--acc)">탈출 성공!</h2><p>기록 '+mmss(elapsed())+'</p><button type="button" data-close>기록 보기</button>');
+  };
+}
+
+/* 완료 + 인증서 */
+function done(){
+  const t=elapsed(),d=S.r2,hints=Object.values(S.hints).reduce((a,b)=>a+b,0);
+  const grade=t<=TARGET_MIN*60*0.6?'S':t<=TARGET_MIN*60?'A':t<=TARGET_MIN*60*1.4?'B':'C';
+  const lab=['','매우 탁함','탁함','보통','맑음','매우 맑음'];
+  $('#view').innerHTML='<section class="rhead"><div class="k">MISSION COMPLETE</div><h1>'+esc(S.team.name)+' 연구원 탈출 성공!</h1></section>'+
+  '<div class="panel cert"><canvas id="cv" width="1080" height="1350" aria-label="탈출 인증서"></canvas><div class="row" style="margin-top:12px"><button type="button" id="rpt2">선생님께 결과 보내기 (QR)</button><a class="btn ghost" id="dl" download="'+esc(S.team.name)+'_탈출인증서.png">인증서 저장</a></div><p class="note">인증서를 저장해 선생님께 보여 주거나 과제방에 올려 주세요.</p></div>'+
+  '<div class="panel"><h2 style="font-size:24px">나의 실험 기록</h2><p>맑기: '+lab[d.tb]+' → '+lab[d.ta]+'<br>pH: '+esc(d.pb)+' → '+esc(d.pa)+(d.xi?'<br>'+esc(d.xi)+': '+esc(d.xb)+' → '+esc(d.xa):'')+(d.obs?'<br>관찰: '+esc(d.obs):'')+'<br>알게 된 점: '+esc(S.vow)+'</p><p class="note">탈출 시간 '+mmss(t)+' (힌트 '+hints+'개 · 벌점 포함)</p></div><div style="height:40px"></div>';
+  $('#rpt2').onclick=report;
+  drawCert(t,grade,hints);
+}
+function wrap(ctx,text,maxW){const out=[];let line='';for(const ch of String(text)){if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+async function drawCert(t,grade,hints){
+  const cv=$('#cv'),c=cv.getContext('2d'),W=1080,H=1350,d=S.r2;const lab=['','매우 탁함','탁함','보통','맑음','매우 맑음'];
+  try{await document.fonts.load('80px "Black Han Sans"');await document.fonts.load('700 30px "Noto Sans KR"')}catch(e){}
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#145566');g.addColorStop(1,'#06222B');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='#3BE3C3';c.lineWidth=8;c.strokeRect(40,40,W-80,H-80);
+  c.fillStyle='#3BE3C3';c.font='900 30px "Noto Sans KR"';c.textAlign='center';c.fillText('자기 정화 연구소 · ESCAPE CERTIFICATE',W/2,130);
+  c.fillStyle='#fff';c.font='96px "Black Han Sans"';c.fillText('탈출 성공',W/2,250);
+  c.font='64px "Black Han Sans"';c.fillText(S.team.name,W/2,350);
+  c.fillStyle='#A6CBD4';c.font='500 30px "Noto Sans KR"';c.fillText(S.team.crew||'',W/2,400);
+  c.beginPath();c.arc(W/2,560,110,0,Math.PI*2);c.fillStyle='#0B3340';c.fill();c.strokeStyle='#3BE3C3';c.lineWidth=6;c.stroke();
+  c.fillStyle='#3BE3C3';c.font='120px "Black Han Sans"';c.fillText(grade,W/2,600);
+  c.fillStyle='#fff';c.font='700 36px "Noto Sans KR"';c.fillText('탈출 시간 '+mmss(t)+'  ·  힌트 '+hints+'개',W/2,730);
+  c.textAlign='left';c.font='500 32px "Noto Sans KR"';c.fillStyle='#EAFBFF';
+  const lines=['맑기  '+lab[d.tb]+'  →  '+lab[d.ta],'pH  '+d.pb+'  →  '+d.pa].concat(d.xi?[d.xi+'  '+d.xb+'  →  '+d.xa]:[]);
+  let y=820;lines.forEach(l=>{c.fillText(l,120,y);y+=54});
+  c.fillStyle='#3BE3C3';c.font='900 28px "Noto Sans KR"';c.fillText('알게 된 점',120,y+20);y+=70;
+  c.fillStyle='#fff';c.font='500 32px "Noto Sans KR"';wrap(c,S.vow,W-240).slice(0,3).forEach(l=>{c.fillText(l,120,y);y+=46});
+  c.textAlign='center';c.fillStyle='#A6CBD4';c.font='500 24px "Noto Sans KR"';c.fillText(new Date(S.end).toLocaleString('ko-KR'),W/2,H-80);
+  try{$('#dl').href=cv.toDataURL('image/png')}catch(e){}
+}
+
+/* ---------- 교사용 현황판 ---------- */
+let tAuth=false;try{tAuth=sessionStorage.getItem('wr-t')==='1'}catch(e){}
+let A=[];try{A=JSON.parse(localStorage.getItem('wr-admin')||'[]')}catch(e){A=[]}
+const saveA=()=>{try{localStorage.setItem('wr-admin',JSON.stringify(A))}catch(e){}};
+const LB=['','매우 탁함','탁함','보통','맑음','매우 맑음'];
+function ingest(o){const k=o.c+'|'+o.n;const i=A.findIndex(x=>x.c+'|'+x.n===k);if(i>=0){if((A[i].at||0)>o.at)return 'old';A[i]=o}else A.push(o);saveA();return i>=0?'upd':'new'}
+let stream=null,scanOn=false,lastCode='',lastAt=0;
+function stopScan(){scanOn=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function startScan(){
+  const v=$('#cam'),st=$('#scs');if(!v)return;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(e){st.textContent='카메라를 켤 수 없어요. 브라우저의 카메라 권한을 허용하거나, 아래 "코드 붙여넣기"를 써 주세요.';return}
+  v.srcObject=stream;v.setAttribute('playsinline','');try{await v.play()}catch(e){}
+  scanOn=true;$('#scanbox').hidden=false;st.textContent='학생 휴대폰의 현황 QR을 비춰 주세요…';
+  const det=('BarcodeDetector' in window)?new BarcodeDetector({formats:['qr_code']}):null;
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  const tick=async()=>{if(!scanOn)return;let txt='';
+    try{if(v.readyState>=2){if(det){const r=await det.detect(v);if(r[0])txt=r[0].rawValue}else if(window.jsQR){const w=v.videoWidth,h=v.videoHeight,sc=Math.min(1,640/w);cv.width=w*sc;cv.height=h*sc;cx.drawImage(v,0,0,cv.width,cv.height);const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);if(r)txt=r.data}}}catch(e){}
+    if(txt&&!(txt===lastCode&&Date.now()-lastAt<4000)){lastCode=txt;lastAt=Date.now();const o=dec(txt);
+      if(o){const r=ingest(o);st.textContent=o.n+' ('+o.c+') '+(r==='new'?'새로 등록':r==='upd'?'업데이트':'이미 더 최신 기록이 있어요')+' · 진행 '+o.r.split('').filter(x=>x==='1').length+'/4';try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}drawBoard()}
+      else st.textContent='이 QR은 연구소 현황 QR이 아니에요.'}
+    setTimeout(tick,250)};
+  tick();
+}
+function teacher(){
+  stopScan();
+  if(!tAuth){
+    $('#view').innerHTML='<section class="rhead"><div class="k">TEACHER</div><h1>교사용 현황판</h1><p class="note">선생님 비밀번호를 입력하세요.</p></section><form class="panel" id="tf"><label for="pw">비밀번호</label><input id="pw" type="password" inputmode="numeric" autocomplete="off"><div class="row" style="margin-top:12px"><button type="submit">들어가기</button><a class="btn ghost" href="#">돌아가기</a></div><p class="fb" id="fb" role="alert"></p></form>';
+    $('#tf').onsubmit=e=>{e.preventDefault();if($('#pw').value!==TEACHER_PASSWORD){$('#fb').className='fb no';$('#fb').textContent='비밀번호가 맞지 않아요.';shake($('#tf'));return}tAuth=true;try{sessionStorage.setItem('wr-t','1')}catch(e){}teacher()};
+    return;
+  }
+  $('#view').classList.add('wide');
+  $('#view').innerHTML='<section class="rhead"><div class="k">TEACHER</div><div class="row" style="justify-content:space-between"><h1>학생 실시 현황</h1><button type="button" class="ghost" id="lo">잠그기</button></div>'+
+  '<p class="note">학생 휴대폰에서 "선생님께 현황 보내기"를 누르면 QR이 나와요. 이 화면에서 QR을 찍으면 현황에 바로 반영돼요. 같은 학생이 다시 보내면 최신 기록으로 바뀌어요.</p></section>'+
+  '<div class="panel"><div class="row"><button type="button" id="sc">QR 스캔 시작</button><button type="button" class="ghost" id="scx">스캔 끄기</button><button type="button" class="ghost" id="pst">코드 붙여넣기</button><button type="button" class="ghost" id="csv">엑셀(CSV) 저장</button></div>'+
+  '<div class="scan" id="scanbox" hidden style="margin-top:12px"><video id="cam" muted playsinline></video></div><p class="fb ok" id="scs" role="status"></p>'+
+  '<div id="pbox" hidden><label for="pin">학생이 보낸 코드 (여러 개면 줄바꿈)</label><textarea id="pin" rows="4" placeholder="WR1:..."></textarea><button type="button" id="pgo" style="margin-top:8px">등록</button></div></div>'+
+  '<div id="board"></div>'+
+  '<div class="panel"><b>관리</b><div class="row" style="margin-top:10px"><button type="button" class="ghost" id="clr">현황판 기록 모두 지우기</button><button type="button" class="ghost" id="rst">이 기기의 학생 게임 기록 초기화</button></div><p class="note">현황판 기록은 이 교사 기기에만 저장돼요.</p></div><div style="height:40px"></div>';
+  drawBoard();
+  $('#lo').onclick=()=>{stopScan();tAuth=false;try{sessionStorage.removeItem('wr-t')}catch(e){}$('#view').classList.remove('wide');location.hash=''};
+  $('#sc').onclick=startScan;$('#scx').onclick=()=>{stopScan();$('#scanbox').hidden=true;$('#scs').textContent='스캔을 껐어요.'};
+  $('#pst').onclick=()=>{$('#pbox').hidden=!$('#pbox').hidden};
+  $('#pgo').onclick=()=>{let ok=0,bad=0;$('#pin').value.split(/\s+/).filter(Boolean).forEach(x=>{const o=dec(x);if(o){ingest(o);ok++}else bad++});$('#scs').textContent=ok+'명 등록'+(bad?' · 읽지 못한 코드 '+bad+'개':'');$('#pin').value='';drawBoard()};
+  $('#csv').onclick=()=>{const head=['이름','학년반번호','진행(방)','탈출','시간','힌트','맑기 전','맑기 후','pH 전','pH 후','기타 항목','기타 전','기타 후','관찰','알게 된 점','보고 시각'];
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const rows=A.map(o=>[o.n,o.c,o.r.split('').filter(x=>x==='1').length,o.e?'O':'',mmss(o.t),o.h,LB[o.tb]||'',LB[o.ta]||'',o.pb,o.pa,o.xi,o.xb,o.xa,o.o,o.w,new Date(o.at).toLocaleString('ko-KR')]);
+    const blob=new Blob(['﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='자기정화연구소_현황.csv';document.body.appendChild(a);a.click();a.remove()};
+  let ac=false;$('#clr').onclick=()=>{if(!ac){ac=true;$('#clr').textContent='한 번 더 누르면 모두 지워져요';return}A=[];saveA();drawBoard();ac=false;$('#clr').textContent='현황판 기록 모두 지우기'};
+  let ar=false;$('#rst').onclick=()=>{if(!ar){ar=true;$('#rst').textContent='한 번 더 누르면 이 기기의 학생 기록이 지워져요';return}S=blank();save();hud();ar=false;$('#rst').textContent='초기화했어요'};
+}
+function drawBoard(){
+  const b=$('#board');if(!b)return;
+  const n=A.length,esc_=A.filter(o=>o.e),avg=esc_.length?esc_.reduce((a,o)=>a+o.t,0)/esc_.length:0;
+  const rc=[0,1,2,3].map(i=>A.filter(o=>o.r[i]==='1').length);
+  const list=[...A].sort((x,y)=>(String(x.c)).localeCompare(String(y.c),'ko',{numeric:true})||x.n.localeCompare(y.n,'ko'));
+  b.innerHTML='<div class="panel"><div class="stats"><div class="stat">보고한 학생<b>'+n+'</b></div><div class="stat">탈출 완료<b>'+esc_.length+'</b></div><div class="stat">진행 중<b>'+(n-esc_.length)+'</b></div><div class="stat">평균 탈출 시간<b>'+(esc_.length?mmss(avg):'-')+'</b></div></div>'+
+  '<div style="margin-top:14px">'+ROOMS.map((r,i)=>'<div class="rbar"><span>'+r.name+'</span><div class="bar"><i style="width:'+(n?rc[i]/n*100:0)+'%"></i></div><b>'+rc[i]+'</b></div>').join('')+'</div></div>'+
+  '<div class="panel scroll"><table class="stack"><thead><tr><th>이름</th><th>학년·반·번호</th><th>방 1·2·3·4</th><th>상태</th><th>시간</th><th>맑기</th><th>pH</th><th>알게 된 점</th></tr></thead><tbody>'+
+  (list.length?list.map(o=>'<tr><td data-l="이름"><b>'+esc(o.n)+'</b></td><td data-l="학년·반·번호">'+esc(o.c)+'</td><td data-l="방">'+o.r.split('').map(x=>x==='1'?'●':'○').join(' ')+'</td><td data-l="상태" class="'+(o.e?'ok':'')+'">'+(o.e?'탈출 완료':'진행 중')+'</td><td data-l="시간">'+mmss(o.t)+(o.h?' · 힌트 '+o.h:'')+'</td><td data-l="맑기">'+esc(LB[o.tb]||'-')+' → '+esc(LB[o.ta]||'-')+'</td><td data-l="pH">'+esc(o.pb||'-')+' → '+esc(o.pa||'-')+'</td><td data-l="알게 된 점">'+esc(o.w||'')+'</td></tr>').join(''):'<tr><td colspan="8" class="note">아직 보고한 학생이 없어요. QR 스캔을 시작해 보세요.</td></tr>')+'</tbody></table></div>';
+}
+
+window.addEventListener('hashchange',()=>{stopScan();$('#view').classList.remove('wide');route()});
+route();hud();
+}
+</script>
+</body>
+</html>
