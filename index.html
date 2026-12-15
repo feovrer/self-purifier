@@ -131,22 +131,24 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEYS=['1','2','1','5'];
 const ROOMS=[
  {id:'r1',no:'ROOM 1',name:'여과실',sub:'간이 정수기를 조립하라'},
- {id:'r2',no:'ROOM 2',name:'수질 분석실',sub:'실험 결과를 기록하라'},
+ {id:'r2',no:'ROOM 2',name:'가상 수질 분석실',sub:'분석기로 마실 물을 찾아라'},
  {id:'r3',no:'ROOM 3',name:'흡착 연구실',sub:'클레이 팩의 비밀을 풀어라'},
  {id:'r4',no:'ROOM 4',name:'자연 정화 통제실',sub:'지구의 정수 시스템을 복구하라'}];
 const LAYERS=[{id:'gravel',n:'자갈',c:'#8E9AA0'},{id:'coarse',n:'굵은 모래',c:'#C9A46A'},{id:'fine',n:'가는 모래',c:'#EBD5A2'},{id:'carbon',n:'활성탄(숯)',c:'#2A2A2A'},{id:'cotton',n:'솜',c:'#FFFFFF'}];
 const RIGHT=['gravel','coarse','fine','carbon','cotton'];
-const blank=()=>({team:null,start:0,end:0,pen:0,hints:{},solved:{},r1:[],r2:{tb:'',ta:'',pb:'',pa:'',xi:'',xb:'',xa:'',obs:'',best:''},r3:{},r4:{},vow:''});
+const blank=()=>({team:null,start:0,end:0,pen:0,hints:{},solved:{},r1:[],r2:{ck:{}},r3:{},r4:{},vow:''});
 let S=blank();
-try{const v=JSON.parse(localStorage.getItem('wr-state')||'null');if(v)S=Object.assign(blank(),v)}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('wr-state')||'null');if(v){S=Object.assign(blank(),v);if(!S.r2||!S.r2.ck)S.r2={ck:{}}}}catch(e){}
 const save=()=>{try{localStorage.setItem('wr-state',JSON.stringify(S))}catch(e){}};
 const solvedN=()=>ROOMS.filter(r=>S.solved[r.id]).length;
 const elapsed=()=>S.start?Math.max(0,((S.end||Date.now())-S.start)/1000+S.pen):0;
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 function hud(){$('#clock').textContent=mmss(elapsed());$('#keys').innerHTML='열쇠 <b>'+ROOMS.map((r,i)=>S.solved[r.id]?KEYS[i]:'-').join('')+'</b>'}
 setInterval(hud,1000);
+const obsTxt=(x,sep)=>{x=x||[];if(x[0]==='v')return '가상 분석 '+x[1]+'/12';return [x[0]&&('색 '+x[0]+' → '+x[1]),x[2]&&('냄새 '+x[2]+' → '+x[3]),x[4]&&('글자 '+x[4]+' → '+x[5]),x[6]&&('흙 많이 걸린 층: '+x[6])].filter(Boolean).join(sep||' · ')};
+const r2Arr=d=>['v',Object.keys((d&&d.ck)||{}).length];
 const hintsN=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
-const payload=()=>{const d=S.r2;return {v:1,n:S.team?S.team.name:'',c:S.team?S.team.crew:'',r:ROOMS.map(r=>S.solved[r.id]?1:0).join(''),t:Math.round(elapsed()),h:hintsN(),e:S.end?1:0,tb:d.tb,ta:d.ta,pb:d.pb,pa:d.pa,xi:d.xi,xb:d.xb,xa:d.xa,o:d.obs,w:S.vow,at:Date.now()}};
+const payload=()=>{const d=S.r2;return {v:1,n:S.team?S.team.name:'',c:S.team?S.team.crew:'',r:ROOMS.map(r=>S.solved[r.id]?1:0).join(''),t:Math.round(elapsed()),h:hintsN(),e:S.end?1:0,x:r2Arr(d),w:S.vow,at:Date.now()}};
 const enc=o=>'WR1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=x=>{x=String(x||'').trim();if(!x.startsWith('WR1:'))return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(x.slice(4)))));return o&&o.v===1&&o.n?o:null}catch(e){return null}};
 function report(){
@@ -179,7 +181,7 @@ function route(){
 
 function start(){
   $('#view').innerHTML='<section class="hero"><div class="note">방탈출 · 자기 정화 체험</div><h1>자기 정화 연구소를 탈출하라</h1>'+
-  '<div class="story">긴급 상황! 나는 이 연구소의 수질 연구원. 정수 시스템이 고장 나 모든 문이 잠겼어요. 실험실에서 <b>흙탕물을 직접 걸러 보고</b>, 그 결과와 원리를 이 장치에 입력해 <b>4개의 열쇠 숫자</b>를 모으면 탈출할 수 있어요.</div>'+
+  '<div class="story">긴급 상황! 나는 이 연구소의 수질 연구원. 정수 시스템이 고장 나 모든 문이 잠겼어요. 실험실에서 흙탕물을 걸러 본 경험을 떠올리며 <b>가상 실험</b>과 원리 퍼즐을 풀어 <b>4개의 열쇠 숫자</b>를 모으면 탈출할 수 있어요.</div>'+
   '<form class="panel" id="sf"><div><label for="tn">내 이름</label><input id="tn" required maxlength="20" placeholder="예: 김하늘" autocomplete="off"></div><div style="margin-top:10px"><label for="tc">학년 · 반 · 번호</label><input id="tc" maxlength="30" placeholder="예: 2학년 3반 15번" autocomplete="off"></div><button type="submit" style="margin-top:14px;width:100%">타이머 시작! 연구소 입장</button></form>'+
   '<p class="note">목표 시간 '+TARGET_MIN+'분 · 힌트를 볼 때마다 1분이 더해져요.</p></section>';
   $('#sf').onsubmit=e=>{e.preventDefault();S.team={name:$('#tn').value.trim(),crew:$('#tc').value.trim()};S.start=Date.now();save();route()};
@@ -224,39 +226,55 @@ function r1(){
   };
 }
 
-/* ROOM 2: 실제 측정값 입력 + 안전 퀴즈 */
+/* ROOM 2: 가상 수질 분석기 */
+const SAMPLES=[
+ {id:'A',name:'A · 흙탕물',sub:'정화 전',water:'#8B6B3E',op:.95},
+ {id:'B',name:'B · 우리 정수기 물',sub:'간이 정수기로 거른 물',water:'#CFE7EC',op:.55},
+ {id:'C',name:'C · 정수장 수돗물',sub:'정수장에서 소독까지 마친 물',water:'#E8F7FB',op:.25}];
+const TOOLS=[
+ {id:'laser',name:'레이저 빛 비추기',what:'물속 알갱이(탁도)',
+  r:{A:['빛줄기가 뿌옇게 퍼지고 중간에 사라져요','매우 탁함'],B:['빛줄기가 살짝 보여요','조금 탁함'],C:['빛줄기가 거의 안 보여요','맑음']}},
+ {id:'smell',name:'냄새 센서',what:'냄새',
+  r:{A:['흙냄새가 강해요','강함'],B:['흙냄새가 약해졌어요','약함'],C:['아주 약한 소독약 냄새','거의 없음']}},
+ {id:'germ',name:'세균 배양 접시(가상 24시간)',what:'세균',
+  r:{A:['세균 무리가 가득 자랐어요','많음'],B:['세균 무리가 여러 개 자랐어요','있음'],C:['세균이 거의 자라지 않았어요','거의 없음']}},
+ {id:'dry',name:'증발 접시',what:'물에 녹아 있는 물질',
+  r:{A:['흙 찌꺼기와 흰 가루가 남아요','많음'],B:['흰 가루가 남아요','남음'],C:['아주 조금 남아요','적음']}}];
+const LV={'매우 탁함':0,'조금 탁함':1,'맑음':2,'강함':0,'약함':1,'거의 없음':2,'많음':0,'있음':1,'남음':1,'적음':2};
+function beaker(s,on){
+  const laser=on&&on.laser;const beam=laser?(s.id==='A'?'<path d="M6 70 L58 70" stroke="#FF5A5A" stroke-width="5" opacity=".9"/><path d="M58 70 L80 70" stroke="#FF5A5A" stroke-width="5" opacity=".25"/>':s.id==='B'?'<path d="M6 70 L114 70" stroke="#FF5A5A" stroke-width="3" opacity=".45"/>':'<path d="M6 70 L114 70" stroke="#FF5A5A" stroke-width="1.5" opacity=".15"/>'):'';
+  const dots=on&&on.germ?(s.id==='A'?14:s.id==='B'?6:1):0;let g='';for(let k=0;k<dots;k++)g+='<circle cx="'+(30+(k*37)%60)+'" cy="'+(118+(k*13)%10)+'" r="3" fill="#FFD43B"/>';
+  return '<svg viewBox="0 0 120 140" role="img" aria-label="'+s.name+' 비커"><path d="M20 10 H100 V120 Q100 132 88 132 H32 Q20 132 20 120 Z" fill="#ffffff12" stroke="#BFEFFF" stroke-width="3"/><path d="M23 40 H97 V120 Q97 129 88 129 H32 Q23 129 23 120 Z" fill="'+s.water+'" opacity="'+s.op+'"/>'+beam+(dots?'<ellipse cx="60" cy="122" rx="40" ry="9" fill="#ffffff20" stroke="#FFD43B"/>'+g:'')+'<text x="60" y="30" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="Noto Sans KR">'+s.id+'</text></svg>';
+}
 function r2(){
-  const H=['수질 검사 시험지는 물에 담갔다 뺀 뒤, 정해진 시간 안에 통의 색상표와 비교해 읽어요.','pH 7은 중성, 7보다 작으면 산성, 크면 염기성이에요.','간이 정수기는 흙 같은 알갱이는 걸러도, 세균이나 물에 녹아 있는 물질까지 다 걸러 주지는 못해요.'];
-  const d=S.r2,done=S.solved.r2;
-  $('#view').innerHTML='<section class="rhead"><div class="k">ROOM 2 · 수질 분석실</div><h1>실험 결과를 기록하라</h1><p>실험실에서 <b>정화 전 흙탕물</b>과 <b>정화 후 물</b>을 수질 검사 시험지로 검사한 결과를 입력해요. 모둠이 함께 측정했다면 같은 값을 <b>각자</b> 입력해요. 정확한 값이 잠금 해제의 단서예요!</p></section>'+
-  '<form class="panel meas" id="mf">'+
-  '<div><label>1. 물의 맑기(탁도) · 눈으로 관찰</label><div class="grid2"><div><label for="tb" class="note">정화 전</label><input type="range" id="tb" min="1" max="5" step="1" value="'+(d.tb||1)+'"><div class="scale"><span>매우 탁함</span><span>매우 맑음</span></div><b id="tbv"></b></div><div><label for="ta" class="note">정화 후</label><input type="range" id="ta" min="1" max="5" step="1" value="'+(d.ta||1)+'"><div class="scale"><span>매우 탁함</span><span>매우 맑음</span></div><b id="tav"></b></div></div></div>'+
-  '<div><label>2. pH (시험지 색상표로 읽은 값)</label><div class="grid2"><div><label for="pb" class="note">정화 전</label><input id="pb" type="number" inputmode="decimal" min="0" max="14" step="0.5" value="'+esc(d.pb)+'" placeholder="예: 6.5"></div><div><label for="pa" class="note">정화 후</label><input id="pa" type="number" inputmode="decimal" min="0" max="14" step="0.5" value="'+esc(d.pa)+'" placeholder="예: 7"></div></div></div>'+
-  '<div><label for="xi">3. 시험지의 다른 항목 (선택)</label><select id="xi"><option value="">항목 고르기</option>'+['총경도','잔류염소','질산염','아질산염','철','알칼리도','기타'].map(o=>'<option'+(d.xi===o?' selected':'')+'>'+o+'</option>').join('')+'</select><div class="grid2" style="margin-top:8px"><input id="xb" placeholder="정화 전 값" value="'+esc(d.xb)+'"><input id="xa" placeholder="정화 후 값" value="'+esc(d.xa)+'"></div></div>'+
-  '<div><label for="obs">4. 색깔·냄새 관찰</label><textarea id="obs" rows="2" maxlength="200" placeholder="예: 갈색에서 연한 노란색으로, 흙냄새가 줄었다">'+esc(d.obs)+'</textarea></div>'+
-  '<button type="submit">결과 저장</button><p class="fb" id="fb" role="status"></p></form>'+
-  '<div class="panel q" id="q1"><b>잠금 질문</b> 정화 후 물이 맑아졌어요. 이 물을 바로 마셔도 될까요?<div class="opts">'+
-  [['a','네, 맑아졌으니 마셔도 돼요'],['b','아니요, 세균이나 물에 녹은 물질은 걸러지지 않았을 수 있어요'],['c','네, 숯이 세균을 모두 없애요'],['d','pH가 7이면 마셔도 돼요']].map(([k,t])=>'<button type="button" data-a="'+k+'"'+(done&&k==='b'?' class="right"':'')+'>'+t+'</button>').join('')+'</div><p class="fb" id="qf" role="status"></p></div>'+
+  const H=['샘플 3개에 검사 도구 4개를 모두 써 보세요. 결과표가 다 채워지면 잠금 질문이 열려요.','눈으로 맑아 보여도 세균 접시와 증발 접시 결과를 꼭 비교해 보세요.','간이 정수기는 알갱이를 거르는 장치예요. 세균을 없애는 "소독"은 정수장에서 해요.'];
+  const d=S.r2,done=S.solved.r2;d.ck=d.ck||{};
+  const n=Object.keys(d.ck).length;
+  $('#view').innerHTML='<section class="rhead"><div class="k">ROOM 2 · 가상 수질 분석실</div><h1>수질 분석기를 가동하라</h1><p>연구소 분석기에 물 샘플 3개가 있어요. 검사 도구를 눌러 <b>가상 실험</b>을 하고, 어떤 물을 마실 수 있는지 밝혀내세요.</p></section>'+
+  '<div class="panel"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">'+SAMPLES.map(s=>{const on={};TOOLS.forEach(t=>on[t.id]=d.ck[s.id+t.id]);return '<div style="text-align:center"><div style="max-width:120px;margin:0 auto">'+beaker(s,on)+'</div><b style="font-size:14px">'+s.name+'</b><div class="note" style="font-size:12px">'+s.sub+'</div></div>'}).join('')+'</div></div>'+
+  '<div class="panel"><div class="row" style="justify-content:space-between"><b>검사 도구</b><span class="note">결과 '+n+'/12</span></div><div class="bar" style="margin:8px 0 12px"><i style="width:'+(n/12*100)+'%;display:block;height:100%;background:var(--acc)"></i></div>'+
+  TOOLS.map(t=>'<div style="margin:12px 0"><div><b>'+t.name+'</b> <span class="note">· '+t.what+' 검사</span></div><div class="row" style="margin-top:6px">'+SAMPLES.map(s=>{const k=s.id+t.id,on=d.ck[k];return on?'<div style="flex:1 1 150px;background:#082B36;border:2px solid var(--acc);border-radius:12px;padding:8px 10px;font-size:14px"><b>'+s.id+'</b> '+t.r[s.id][0]+' <b style="color:var(--acc)">('+t.r[s.id][1]+')</b></div>':'<button type="button" class="ghost" data-ck="'+k+'" style="flex:1 1 90px">'+s.id+' 검사</button>'}).join('')+'</div></div>').join('')+'</div>'+
+  '<div class="panel q" id="q1"'+(n<12?' style="opacity:.6"':'')+'><b>잠금 질문 1</b> 세 샘플 중 <b>바로 마실 수 있는 물</b>은?'+(n<12?' <span class="note">(결과표를 모두 채우면 열려요)</span>':'')+'<div class="opts">'+
+  [['A','A · 흙탕물'],['B','B · 우리 정수기 물 (맑아졌으니까)'],['C','C · 정수장 수돗물'],['X','셋 다 마실 수 없어요']].map(([k,t])=>'<button type="button" data-a="'+k+'"'+((d.q1||done)&&k==='C'?' class="right"':'')+'>'+t+'</button>').join('')+'</div><p class="fb" id="qf1" role="status">'+(d.q1||done?'정답! 정수장 물은 거르기에 더해 소독까지 거쳐 세균이 거의 없어요.':'')+'</p></div>'+
+  '<div class="panel q" id="q2"'+(!(d.q1||done)?' style="opacity:.6"':'')+'><b>잠금 질문 2</b> 결과표를 보면, 우리 간이 정수기가 <b>걸러 내지 못한 것</b>은?<div class="opts">'+
+  [['a','흙 알갱이'],['b','흙냄새'],['c','세균과 물에 녹아 있는 물질'],['d','물의 색']].map(([k,t])=>'<button type="button" data-b="'+k+'"'+(done&&k==='c'?' class="right"':'')+'>'+t+'</button>').join('')+'</div><p class="fb" id="qf2" role="status">'+(done?'정답! 간이 정수기는 알갱이를 거르고(여과) 숯이 냄새·색을 붙잡지만(흡착), 세균과 녹은 물질은 남아요.':'')+'</p></div>'+
   (done?'<a class="btn" href="#">복도로</a>':hintBox('r2',H))+'<div style="height:40px"></div>';
-  const lab=['','매우 탁함','탁함','보통','맑음','매우 맑음'];
-  const sv=()=>{$('#tbv').textContent=lab[$('#tb').value];$('#tav').textContent=lab[$('#ta').value]};sv();
-  $('#tb').oninput=sv;$('#ta').oninput=sv;
   bindHint('r2',H,r2);
-  $('#mf').onsubmit=e=>{e.preventDefault();
-    const pb=$('#pb').value,pa=$('#pa').value;
-    if(pb===''||pa===''){$('#fb').className='fb no';$('#fb').textContent='pH 정화 전·후 값을 모두 입력해 주세요.';shake($('#mf'));return}
-    if(+pb<0||+pb>14||+pa<0||+pa>14){$('#fb').className='fb no';$('#fb').textContent='pH는 0~14 사이 값이에요.';return}
-    Object.assign(S.r2,{tb:$('#tb').value,ta:$('#ta').value,pb,pa,xi:$('#xi').value,xb:$('#xb').value.trim(),xa:$('#xa').value.trim(),obs:$('#obs').value.trim()});save();
-    const t=(+S.r2.ta)-(+S.r2.tb);
-    $('#fb').className='fb ok';$('#fb').textContent='저장했어요! '+(t>0?'맑기가 '+t+'단계 좋아졌어요.':t===0?'맑기 변화가 없네요. 정수기 층을 다시 확인해 볼까요?':'맑기가 오히려 나빠졌어요. 모래가 씻겨 나왔을 수 있어요.')+' 이제 아래 잠금 질문을 풀어요.';
-  };
+  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{d.ck[b.dataset.ck]=1;save();keepTop(r2)});
   document.querySelectorAll('#q1 [data-a]').forEach(b=>b.onclick=()=>{
-    if(done)return;
-    if(!S.r2.pb){$('#qf').className='fb no';$('#qf').textContent='먼저 실험 결과(pH 포함)를 저장해야 잠금이 풀려요.';shake($('#mf'));return}
-    if(b.dataset.a==='b'){b.classList.add('right');$('#qf').className='fb ok';$('#qf').textContent='정답! 간이 정수기는 알갱이를 거르는 장치예요. 마시는 물은 소독과 정밀한 처리가 더 필요해요.';setTimeout(()=>{solve('r2')},700)}
-    else{b.classList.add('wrong');$('#qf').className='fb no';$('#qf').textContent='다시 생각해 보세요. 눈에 안 보이는 것도 있어요!';S.pen+=10;save();shake(b)}
+    if(d.q1||done)return;const f=$('#qf1');
+    if(Object.keys(d.ck).length<12){f.className='fb no';f.textContent='먼저 검사 결과 12칸을 모두 채워 주세요.';shake($('#q1'));return}
+    if(b.dataset.a==='C'){d.q1=1;save();keepTop(r2)}
+    else{b.classList.add('wrong');f.className='fb no';f.textContent=b.dataset.a==='B'?'B는 맑아 보이지만 세균 접시를 다시 보세요!':'결과표를 다시 비교해 보세요.';S.pen+=10;save();shake(b)}
+  });
+  document.querySelectorAll('#q2 [data-b]').forEach(b=>b.onclick=()=>{
+    if(done)return;const f=$('#qf2');
+    if(!d.q1){f.className='fb no';f.textContent='잠금 질문 1을 먼저 풀어 주세요.';shake($('#q2'));return}
+    if(b.dataset.b==='c'){b.classList.add('right');f.className='fb ok';f.textContent='정답! 간이 정수기는 알갱이를 거르고(여과) 숯이 냄새·색을 붙잡지만(흡착), 세균과 녹은 물질은 남아요.';setTimeout(()=>solve('r2'),700)}
+    else{b.classList.add('wrong');f.className='fb no';f.textContent='그건 B에서 좋아졌어요. 좋아지지 않은 검사를 찾아보세요!';S.pen+=10;save();shake(b)}
   });
 }
+function keepTop(fn){const y=window.scrollY;fn();window.scrollTo(0,y)}
 
 /* ROOM 3: 흡착 퀴즈 (클레이 팩 연계) */
 const Q3=[
@@ -324,7 +342,7 @@ function done(){
   const lab=['','매우 탁함','탁함','보통','맑음','매우 맑음'];
   $('#view').innerHTML='<section class="rhead"><div class="k">MISSION COMPLETE</div><h1>'+esc(S.team.name)+' 연구원 탈출 성공!</h1></section>'+
   '<div class="panel cert"><canvas id="cv" width="1080" height="1350" aria-label="탈출 인증서"></canvas><div class="row" style="margin-top:12px"><button type="button" id="rpt2">선생님께 결과 보내기 (QR)</button><a class="btn ghost" id="dl" download="'+esc(S.team.name)+'_탈출인증서.png">인증서 저장</a></div><p class="note">인증서를 저장해 선생님께 보여 주거나 과제방에 올려 주세요.</p></div>'+
-  '<div class="panel"><h2 style="font-size:24px">나의 실험 기록</h2><p>맑기: '+lab[d.tb]+' → '+lab[d.ta]+'<br>pH: '+esc(d.pb)+' → '+esc(d.pa)+(d.xi?'<br>'+esc(d.xi)+': '+esc(d.xb)+' → '+esc(d.xa):'')+(d.obs?'<br>관찰: '+esc(d.obs):'')+'<br>알게 된 점: '+esc(S.vow)+'</p><p class="note">탈출 시간 '+mmss(t)+' (힌트 '+hints+'개 · 벌점 포함)</p></div><div style="height:40px"></div>';
+  '<div class="panel"><h2 style="font-size:24px">나의 실험 기록</h2><p>가상 수질 분석: 검사 '+Object.keys(d.ck||{}).length+'/12<br>마실 수 있는 물: C 정수장 수돗물<br>간이 정수기가 못 거른 것: 세균, 녹아 있는 물질<br>알게 된 점: '+esc(S.vow)+'</p><p class="note">탈출 시간 '+mmss(t)+' (힌트 '+hints+'개 · 벌점 포함)</p></div><div style="height:40px"></div>';
   $('#rpt2').onclick=report;
   drawCert(t,grade,hints);
 }
@@ -342,7 +360,7 @@ async function drawCert(t,grade,hints){
   c.fillStyle='#3BE3C3';c.font='120px "Black Han Sans"';c.fillText(grade,W/2,600);
   c.fillStyle='#fff';c.font='700 36px "Noto Sans KR"';c.fillText('탈출 시간 '+mmss(t)+'  ·  힌트 '+hints+'개',W/2,730);
   c.textAlign='left';c.font='500 32px "Noto Sans KR"';c.fillStyle='#EAFBFF';
-  const lines=['맑기  '+lab[d.tb]+'  →  '+lab[d.ta],'pH  '+d.pb+'  →  '+d.pa].concat(d.xi?[d.xi+'  '+d.xb+'  →  '+d.xa]:[]);
+  const lines=['가상 수질 분석 완료 (검사 '+Object.keys(d.ck||{}).length+'/12)','마실 수 있는 물: C 정수장 수돗물','못 거른 것: 세균 · 녹아 있는 물질'];
   let y=820;lines.forEach(l=>{c.fillText(l,120,y);y+=54});
   c.fillStyle='#3BE3C3';c.font='900 28px "Noto Sans KR"';c.fillText('알게 된 점',120,y+20);y+=70;
   c.fillStyle='#fff';c.font='500 32px "Noto Sans KR"';wrap(c,S.vow,W-240).slice(0,3).forEach(l=>{c.fillText(l,120,y);y+=46});
@@ -393,9 +411,9 @@ function teacher(){
   $('#sc').onclick=startScan;$('#scx').onclick=()=>{stopScan();$('#scanbox').hidden=true;$('#scs').textContent='스캔을 껐어요.'};
   $('#pst').onclick=()=>{$('#pbox').hidden=!$('#pbox').hidden};
   $('#pgo').onclick=()=>{let ok=0,bad=0;$('#pin').value.split(/\s+/).filter(Boolean).forEach(x=>{const o=dec(x);if(o){ingest(o);ok++}else bad++});$('#scs').textContent=ok+'명 등록'+(bad?' · 읽지 못한 코드 '+bad+'개':'');$('#pin').value='';drawBoard()};
-  $('#csv').onclick=()=>{const head=['이름','학년반번호','진행(방)','탈출','시간','힌트','맑기 전','맑기 후','pH 전','pH 후','기타 항목','기타 전','기타 후','관찰','알게 된 점','보고 시각'];
+  $('#csv').onclick=()=>{const head=['이름','학년반번호','진행(방)','탈출','시간','힌트','가상 수질 분석','알게 된 점','보고 시각'];
     const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const rows=A.map(o=>[o.n,o.c,o.r.split('').filter(x=>x==='1').length,o.e?'O':'',mmss(o.t),o.h,LB[o.tb]||'',LB[o.ta]||'',o.pb,o.pa,o.xi,o.xb,o.xa,o.o,o.w,new Date(o.at).toLocaleString('ko-KR')]);
+    const rows=A.map(o=>[o.n,o.c,o.r.split('').filter(x=>x==='1').length,o.e?'O':'',mmss(o.t),o.h,obsTxt(o.x,' / '),o.w,new Date(o.at).toLocaleString('ko-KR')]);
     const blob=new Blob(['﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='자기정화연구소_현황.csv';document.body.appendChild(a);a.click();a.remove()};
   let ac=false;$('#clr').onclick=()=>{if(!ac){ac=true;$('#clr').textContent='한 번 더 누르면 모두 지워져요';return}A=[];saveA();drawBoard();ac=false;$('#clr').textContent='현황판 기록 모두 지우기'};
   let ar=false;$('#rst').onclick=()=>{if(!ar){ar=true;$('#rst').textContent='한 번 더 누르면 이 기기의 학생 기록이 지워져요';return}S=blank();save();hud();ar=false;$('#rst').textContent='초기화했어요'};
@@ -407,8 +425,8 @@ function drawBoard(){
   const list=[...A].sort((x,y)=>(String(x.c)).localeCompare(String(y.c),'ko',{numeric:true})||x.n.localeCompare(y.n,'ko'));
   b.innerHTML='<div class="panel"><div class="stats"><div class="stat">보고한 학생<b>'+n+'</b></div><div class="stat">탈출 완료<b>'+esc_.length+'</b></div><div class="stat">진행 중<b>'+(n-esc_.length)+'</b></div><div class="stat">평균 탈출 시간<b>'+(esc_.length?mmss(avg):'-')+'</b></div></div>'+
   '<div style="margin-top:14px">'+ROOMS.map((r,i)=>'<div class="rbar"><span>'+r.name+'</span><div class="bar"><i style="width:'+(n?rc[i]/n*100:0)+'%"></i></div><b>'+rc[i]+'</b></div>').join('')+'</div></div>'+
-  '<div class="panel scroll"><table class="stack"><thead><tr><th>이름</th><th>학년·반·번호</th><th>방 1·2·3·4</th><th>상태</th><th>시간</th><th>맑기</th><th>pH</th><th>알게 된 점</th></tr></thead><tbody>'+
-  (list.length?list.map(o=>'<tr><td data-l="이름"><b>'+esc(o.n)+'</b></td><td data-l="학년·반·번호">'+esc(o.c)+'</td><td data-l="방">'+o.r.split('').map(x=>x==='1'?'●':'○').join(' ')+'</td><td data-l="상태" class="'+(o.e?'ok':'')+'">'+(o.e?'탈출 완료':'진행 중')+'</td><td data-l="시간">'+mmss(o.t)+(o.h?' · 힌트 '+o.h:'')+'</td><td data-l="맑기">'+esc(LB[o.tb]||'-')+' → '+esc(LB[o.ta]||'-')+'</td><td data-l="pH">'+esc(o.pb||'-')+' → '+esc(o.pa||'-')+'</td><td data-l="알게 된 점">'+esc(o.w||'')+'</td></tr>').join(''):'<tr><td colspan="8" class="note">아직 보고한 학생이 없어요. QR 스캔을 시작해 보세요.</td></tr>')+'</tbody></table></div>';
+  '<div class="panel scroll"><table class="stack"><thead><tr><th>이름</th><th>학년·반·번호</th><th>방 1·2·3·4</th><th>상태</th><th>시간</th><th>가상 분석</th><th>알게 된 점</th></tr></thead><tbody>'+
+  (list.length?list.map(o=>'<tr><td data-l="이름"><b>'+esc(o.n)+'</b></td><td data-l="학년·반·번호">'+esc(o.c)+'</td><td data-l="방">'+o.r.split('').map(x=>x==='1'?'●':'○').join(' ')+'</td><td data-l="상태" class="'+(o.e?'ok':'')+'">'+(o.e?'탈출 완료':'진행 중')+'</td><td data-l="시간">'+mmss(o.t)+(o.h?' · 힌트 '+o.h:'')+'</td><td data-l="가상 분석">'+esc(obsTxt(o.x))+'</td><td data-l="알게 된 점">'+esc(o.w||'')+'</td></tr>').join(''):'<tr><td colspan="8" class="note">아직 보고한 학생이 없어요. QR 스캔을 시작해 보세요.</td></tr>')+'</tbody></table></div>';
 }
 
 window.addEventListener('hashchange',()=>{stopScan();$('#view').classList.remove('wide');route()});
